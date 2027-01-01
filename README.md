@@ -25,11 +25,11 @@ A lightweight 3D studio for simple modeling, game assets, and AI-assisted scene 
 3. Use the transform gizmo or right-side inspector. Switch to Vertex edit to move individual mesh vertices.
 4. Save an editable scene, or choose **Export** to get a GLB, OBJ or Three.js module.
 
-The hosted editor saves locally in browser storage. Save a project file for a portable backup. WebGL2/hardware acceleration is required for the viewport.
+The hosted editor saves locally in browser storage. Save a project file for a portable backup. WebGL2/hardware acceleration is recommended. If disabled, a simplified CPU compatibility viewport supports orbit, selection, vertex editing and numeric inspector transforms; it does not show transform gizmos or full PBR shading.
 
 ## Run locally (macOS, Windows, Linux)
 
-Install Node.js 22 or newer and Git. For the development source:
+Install Node.js 22.12 or newer and Git. For the development source:
 
 ```sh
 git clone https://github.com/refonzy/meshdock.git
@@ -110,7 +110,7 @@ Example prompt: “Inspect the scene. Add a low-poly desk and stool with separat
 
 ## Current limits
 
-This is an early, focused editor, not a complete Blender replacement. It supports one scene, up to 250 objects, bounded triangle meshes, and basic PBR material parameters. It does not include rigging, animation, texture painting, sculpting, UV editing, Boolean modifiers or full GLB scene/material import. Imported model geometry is flattened and only basic material color/properties are preserved; external asset references are blocked. A graphics-capable browser is required. The MCP bridge works locally, not from the hosted demo.
+This is an early, focused editor, not a complete Blender replacement. It supports one scene, up to 250 objects, bounded triangle meshes, and basic PBR material parameters. It does not include rigging, animation, texture painting, sculpting, UV editing, Boolean modifiers or full GLB scene/material import. Imported model geometry is flattened and only basic material color/properties are preserved; external asset references are blocked. The compatibility viewport uses simplified shading and samples large meshes to keep CPU cost bounded. The MCP bridge works locally, not from the hosted demo.
 
 ## Development
 

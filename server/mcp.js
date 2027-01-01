@@ -10,7 +10,7 @@ const props={name:z.string().min(1).max(80).optional(),position:z.tuple([z.numbe
 const id=z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/),revision=z.number().int().nonnegative();
 const summary=o=>{const {mesh,...rest}=o;return {...rest,...(mesh?{vertices:mesh.positions.length/3,triangles:mesh.indices.length/3}:{})};};
 const safe=fn=>async args=>{try{return {content:[{type:'text',text:JSON.stringify(await fn(args),null,2)}]};}catch(e){return {isError:true,content:[{type:'text',text:e.message}]};}};
-const server=new McpServer({name:'meshdock',version:'0.1.0'});
+const server=new McpServer({name:'meshdock',version:'0.1.1'});
 server.registerTool('scene_inspect',{description:'List objects, IDs, transforms, materials and current revision. Read this before making edits. No mesh vertices are returned.',inputSchema:{},annotations:{readOnlyHint:true}},safe(async()=>{const d=await request('scene');return {name:d.scene.name,revision:d.revision,allowAI:d.allowAI,objects:d.scene.objects.map(summary)};}));
 async function execute(command,rev){const d=await request('tool','POST',{revision:rev,command});return {revision:d.revision,name:d.scene.name,objects:d.scene.objects.map(summary)};}
 server.registerTool('object_add',{description:'Create a primitive in the current scene. Positions are meters, rotations radians. Requires explicit editing enablement in the local UI and the current revision.',inputSchema:{revision,type:z.enum(['box','sphere','cylinder','cone','torus','plane','capsule']),props:z.object(props).strict().optional()},annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false}},safe(a=>execute({op:'add',type:a.type,props:a.props||{}},a.revision)));
