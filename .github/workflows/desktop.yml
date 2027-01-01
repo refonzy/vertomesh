@@ -1,0 +1,93 @@
+name: Desktop installers
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            script: package-mac
+          - os: windows-latest
+            script: package-win
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
+      ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run prepare-app
+        working-directory: desktop
+      - run: npm run ${{ matrix.script }}
+        working-directory: desktop
+      - name: Verify macOS app and disk images
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in desktop/out/*.dmg; do hdiutil verify "$file"; done
+          arch="$(uname -m)"
+          native_app=""
+          while IFS= read -r -d '' app; do
+            codesign --verify --deep --strict "$app"
+            if lipo -archs "$app/Contents/MacOS/VertoMesh" | grep -qw "$arch"; then native_app="$app"; fi
+          done < <(find desktop/out -maxdepth 3 -name VertoMesh.app -print0)
+          test -n "$native_app"
+          "$native_app/Contents/MacOS/VertoMesh" --smoke
+      - name: Verify Windows app launches
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = "desktop/out/win-unpacked/VertoMesh.exe"
+          if (!(Test-Path $exe)) { throw "Packaged executable missing" }
+          $p = Start-Process -FilePath (Resolve-Path $exe) -ArgumentList "--smoke" -PassThru
+          if (!$p.WaitForExit(30000)) { $p.Kill(); throw "Desktop smoke test timed out" }
+          if ($p.ExitCode -ne 0) { throw "Smoke test exited $($p.ExitCode)" }
+          if (!(Get-ChildItem desktop/out/*.exe)) { throw "Installer missing" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vertomesh-${{ runner.os }}
+          path: |
+            desktop/out/*.dmg
+            desktop/out/*.exe
+          if-no-files-found: error
+
+      - name: Attach this platform's verified installers
+        if: github.event.release.tag_name == 'v0.2.0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd desktop/out
+          if [[ "${{ runner.os }}" == "macOS" ]]; then
+            test -f VertoMesh-0.2.0-mac-arm64.dmg
+            test -f VertoMesh-0.2.0-mac-x64.dmg
+            shasum -a 256 *.dmg > SHA256SUMS-mac.txt
+            gh release upload "$TAG" *.dmg SHA256SUMS-mac.txt --repo "$GH_REPO"
+          else
+            test -f VertoMesh-0.2.0-win-x64.exe
+            sha256sum *.exe > SHA256SUMS-windows.txt
+            gh release upload "$TAG" *.exe SHA256SUMS-windows.txt --repo "$GH_REPO"
+          fi

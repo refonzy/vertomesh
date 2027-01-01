@@ -3,3 +3,11 @@ dist/
 .meshdock/
 *.log
 .DS_Store
+release/
+desktop/node_modules/
+desktop/app-dist/
+desktop/server/
+desktop/src/
+desktop/build/
+desktop/out/
+desktop/LICENSE

@@ -1,12 +1,14 @@
-<p align="center"><img src="public/logo.svg" width="96" alt="MeshDock logo"></p>
+<p align="center"><img src="public/logo.svg" width="96" alt="VertoMesh logo"></p>
 
-# MeshDock
+# VertoMesh
+
+Previously released as MeshDock; the repository URL and existing scene file extension remain compatible.
 
 A lightweight 3D studio for simple modeling, game assets, and AI-assisted scene creation. Create in a browser, export standard models, or use the original scene directly in a Three.js project. No cloud account or proprietary file format is required for basic use.
 
 [Open the web editor](https://refonzy.github.io/meshdock/) · [Download releases](https://github.com/refonzy/meshdock/releases) · [MCP setup](#ai-assistance-mcp)
 
-![MeshDock workflow](docs-art/workflow.svg)
+![VertoMesh workflow](docs-art/workflow.svg)
 
 ## Features
 
@@ -26,6 +28,12 @@ A lightweight 3D studio for simple modeling, game assets, and AI-assisted scene 
 4. Save an editable scene, or choose **Export** to get a GLB, OBJ or Three.js module.
 
 The hosted editor saves locally in browser storage. Save a project file for a portable backup. WebGL2/hardware acceleration is recommended. If disabled, a simplified CPU compatibility viewport supports orbit, selection, vertex editing and numeric inspector transforms; it does not show transform gizmos or full PBR shading.
+
+## Desktop downloads (macOS and Windows)
+
+The desktop app packages the same editor in Electron with a bundled runtime. Download the appropriate installer once its release asset appears: macOS DMG (Apple Silicon or Intel) or Windows x64 EXE. The builds are unsigned/unnotarized; macOS or Windows may show a security warning. Prefer the web editor or build the source yourself if the OS declines to open the download.
+
+Desktop opens its own loopback server on port 5178 and automatically connects to the persistent local scene. Desktop AI/MCP uses the local studio, with a session path shown in AI / MCP after connection. Install Node.js 22.12+ and unzip or clone this repository, run `npm ci`, and set `MESHDOCK_SESSION_FILE` in your MCP client to that displayed path. This lets the separately installed MCP server control the desktop scene.
 
 ## Run locally (macOS, Windows, Linux)
 
@@ -58,7 +66,7 @@ Add a camera and renderer in your game as usual. Exported GLB contains visible m
 
 ## AI assistance (MCP)
 
-MeshDock implements a local, stdio MCP server via the official TypeScript SDK. It is separate from the browser editor, and requires a locally running studio and `npm ci`.
+VertoMesh implements a local, stdio MCP server via the official TypeScript SDK. It is separate from the browser editor, and requires a locally running studio and `npm ci`.
 
 1. Start the local studio as above.
 2. Click **AI / MCP → Connect local scene**. To modify the server scene through MCP, explicitly turn on **Allow MCP edits**. By default, the agent can inspect only.
@@ -67,7 +75,7 @@ MeshDock implements a local, stdio MCP server via the official TypeScript SDK. I
 ```json
 {
   "mcpServers": {
-    "meshdock": {
+    "vertomesh": {
       "command": "node",
       "args": ["/absolute/path/to/meshdock/server/mcp.js"]
     }
@@ -78,7 +86,7 @@ MeshDock implements a local, stdio MCP server via the official TypeScript SDK. I
 For Codex CLI, the typical stdio configuration command is:
 
 ```sh
-codex mcp add meshdock -- node /absolute/path/to/meshdock/server/mcp.js
+codex mcp add vertomesh -- node /absolute/path/to/meshdock/server/mcp.js
 ```
 
 Use your host's MCP configuration UI if it differs. MCP transport and tool calls are tested with the official SDK client; individual host installations are not certified. For a custom data directory set `MESHDOCK_SESSION_FILE` in the client's environment to the absolute path printed by the studio.
@@ -123,4 +131,4 @@ npm run dev
 
 Tests validate scene constraints, core commands, index validation, OBJ and GLB round trips, executable Three.js exports, local API permissions, revisions and real MCP stdio calls. Pull requests that improve modeling functionality or accessibility are welcome.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). MeshDock is available under the MIT license; Three.js and other dependencies retain their own licenses.
+See [CONTRIBUTING.md](CONTRIBUTING.md). VertoMesh is available under the MIT license; Three.js and other dependencies retain their own licenses.

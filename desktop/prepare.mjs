@@ -1,0 +1,11 @@
+import {mkdir,cp,readFile,writeFile,rm} from 'node:fs/promises';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const dir=dirname(fileURLToPath(import.meta.url));const root=resolve(dir,'..');
+for(const d of ['app-dist','server','src','build'])await mkdir(resolve(dir,d),{recursive:true});
+await rm(resolve(dir,'app-dist'),{recursive:true,force:true});await cp(resolve(root,'dist'),resolve(dir,'app-dist'),{recursive:true});
+await cp(resolve(root,'server/local.js'),resolve(dir,'server/local.js'));
+await cp(resolve(root,'src/model.js'),resolve(dir,'src/model.js'));
+await cp(resolve(root,'LICENSE'),resolve(dir,'LICENSE'));
+await writeFile(resolve(dir,'build/icon.png'),Buffer.from((await readFile(resolve(dir,'icon.base64'),'utf8')).trim(),'base64'));
+console.log('Prepared VertoMesh desktop source and icon.');

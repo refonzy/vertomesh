@@ -24,12 +24,12 @@ export async function startServer({port=5177,dataDir=resolve(root,'.meshdock'),d
  if(req.headers.origin&&req.headers.origin!==origin){reply(res,403,{error:'Invalid origin'});return;}
  const path=new URL(req.url,origin).pathname,method=req.method||'GET';
  if(path.startsWith('/api/')){
- if(path==='/api/session'&&method==='GET'){if(req.headers['sec-fetch-site']!=='same-origin'){reply(res,403,{error:'Open the local editor first'});return;}reply(res,200,{token:browserToken});return;}
+ if(path==='/api/session'&&method==='GET'){if(req.headers['sec-fetch-site']!=='same-origin'){reply(res,403,{error:'Open the local editor first'});return;}reply(res,200,{token:browserToken,sessionFile:sessionPath});return;}
  const auth=req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):'';const browser=equal(auth,browserToken),agent=equal(auth,agentToken);if(!browser&&!agent){reply(res,401,{error:'Invalid session token'});return;}
  if(path==='/api/scene'&&method==='GET'){reply(res,200,{scene,revision,allowAI});return;}
  if(browser&&path==='/api/scene'&&method==='PUT'){const data=await body(req);try{const result=await mutate(()=>{if(data.revision!==revision)throw Error('Scene changed elsewhere. Reconnect to inspect it.');return data.scene;});reply(res,200,result);}catch(e){reply(res,409,{error:e.message});}return;}
  if(browser&&path==='/api/settings'&&method==='PUT'){const data=await body(req);if(typeof data.allowAI!=='boolean')throw Error('Invalid setting');allowAI=data.allowAI;reply(res,200,{allowAI});return;}
- if(agent&&path==='/api/tool'&&method==='POST'){const data=await body(req);if(!allowAI){reply(res,403,{error:'MCP edits disabled. Enable them in MeshDock AI / MCP.'});return;}try{const result=await mutate(()=>{if(!allowAI)throw Error('MCP edits disabled');if(data.revision!==revision)throw Error('Scene changed; inspect it and retry');return applyCommand(scene,data.command);});reply(res,200,result);}catch(e){reply(res,409,{error:e.message});}return;}
+ if(agent&&path==='/api/tool'&&method==='POST'){const data=await body(req);if(!allowAI){reply(res,403,{error:'MCP edits disabled. Enable them in VertoMesh AI / MCP.'});return;}try{const result=await mutate(()=>{if(!allowAI)throw Error('MCP edits disabled');if(data.revision!==revision)throw Error('Scene changed; inspect it and retry');return applyCommand(scene,data.command);});reply(res,200,result);}catch(e){reply(res,409,{error:e.message});}return;}
  reply(res,404,{error:'Unknown or unavailable operation'});return;}
  if(method!=='GET'&&method!=='HEAD'){reply(res,405,{error:'Method not allowed'});return;}
  const rel=decodeURIComponent(path==='/'?'/index.html':path);const target=resolve(distDir,'.'+rel);if(!target.startsWith(distDir+sep)||!Object.hasOwn(mime,extname(target))){reply(res,404,{error:'Not found'});return;}
@@ -42,4 +42,4 @@ export async function startServer({port=5177,dataDir=resolve(root,'.meshdock'),d
  try{await atomic(sessionPath,{url,token:agentToken});}catch(e){server.close();throw e;}
  return {server,url,sessionPath,scenePath};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){const port=Number(process.env.MESHDOCK_PORT||5177);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid MESHDOCK_PORT');const instance=await startServer({port,dataDir:process.env.MESHDOCK_DATA_DIR});console.log('MeshDock local studio: '+instance.url+'\nMCP session: '+instance.sessionPath+'\nAI editing is disabled until enabled in the editor.');}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){const port=Number(process.env.MESHDOCK_PORT||5177);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid MESHDOCK_PORT');const instance=await startServer({port,dataDir:process.env.MESHDOCK_DATA_DIR});console.log('VertoMesh local studio: '+instance.url+'\nMCP session: '+instance.sessionPath+'\nAI editing is disabled until enabled in the editor.');}

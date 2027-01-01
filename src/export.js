@@ -7,7 +7,7 @@ export function buildGroup(data){const scene=validateScene(data);const group=new
 export function disposeGroup(g){g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});}
 export async function glb(data){const g=buildGroup(data);try{return await new GLTFExporter().parseAsync(g,{binary:true,onlyVisible:true});}finally{disposeGroup(g);}}
 export function obj(data){const g=buildGroup(data);try{g.updateMatrixWorld(true);return new OBJExporter().parse(g);}finally{disposeGroup(g);}}
-export function threeModule(data){const s=validateScene(data);const json=JSON.stringify(s).replace(/</g,'\\u003c');return `// MeshDock scene. Install three and import this ES module. Units: meters; rotation: radians.
+export function threeModule(data){const s=validateScene(data);const json=JSON.stringify(s).replace(/</g,'\\u003c');return `// VertoMesh scene. Install three and import this ES module. Units: meters; rotation: radians.
 import * as THREE from 'three';
 export const data = ${json};
 export function createScene(){
