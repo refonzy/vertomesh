@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.meshdock/
+*.log
+.DS_Store
