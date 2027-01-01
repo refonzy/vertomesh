@@ -2,6 +2,13 @@ name: Desktop installers
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to build
+        required: true
+        default: v0.2.0
+        type: string
 permissions:
   contents: read
 jobs:
@@ -19,10 +26,10 @@ jobs:
       contents: write
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
-      ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.event.release.tag_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -72,11 +79,11 @@ jobs:
           if-no-files-found: error
 
       - name: Attach this platform's verified installers
-        if: github.event.release.tag_name == 'v0.2.0'
+        if: (inputs.release_tag || github.event.release.tag_name) == 'v0.2.0'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
         shell: bash
         run: |
           set -euo pipefail
