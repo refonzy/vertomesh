@@ -2,11 +2,10 @@
 
 # VertoMesh
 
-Previously released as MeshDock; the repository URL and existing scene file extension remain compatible.
 
 A lightweight 3D studio for simple modeling, game assets, and AI-assisted scene creation. Create in a browser, export standard models, or use the original scene directly in a Three.js project. No cloud account or proprietary file format is required for basic use.
 
-[Open the web editor](https://refonzy.github.io/meshdock/) · [Download releases](https://github.com/refonzy/meshdock/releases) · [MCP setup](#ai-assistance-mcp)
+[Open the web editor](https://refonzy.github.io/vertomesh/) · [Download releases](https://github.com/refonzy/vertomesh/releases) · [MCP setup](#ai-assistance-mcp)
 
 ![VertoMesh workflow](docs-art/workflow.svg)
 
@@ -15,39 +14,39 @@ A lightweight 3D studio for simple modeling, game assets, and AI-assisted scene 
 - Real WebGL 3D viewport with orbit/pan/zoom, front/top/side views, grid, and transform gizmos.
 - Seven primitives, selectable scene tree, move/rotate/scale, materials, duplication, visibility, wireframe and undo/redo.
 - Vertex editing: convert a primitive to a triangle mesh, select a vertex and adjust its local XYZ coordinates.
-- Import geometry from OBJ and binary glTF (GLB), and save/reopen editable `.meshdock` JSON scenes.
+- Import geometry from OBJ and binary glTF (GLB), and save/reopen editable `.vertomesh` JSON scenes.
 - Export GLB for Blender/Unity/Godot and other tools, OBJ geometry, or a native Three.js ES module.
 - Local MCP server controls scene objects through a documented, validated API; it can create custom indexed meshes.
 - No analytics, model API key, or dependency on cloud AI for the editor.
 
 ## Quick start
 
-1. Open the [web editor](https://refonzy.github.io/meshdock/) or download the release.
+1. Open the [web editor](https://refonzy.github.io/vertomesh/) or download the release.
 2. Add a shape in the left panel. Select it in the scene tree or viewport.
 3. Use the transform gizmo or right-side inspector. Switch to Vertex edit to move individual mesh vertices.
 4. Save an editable scene, or choose **Export** to get a GLB, OBJ or Three.js module.
 
 The hosted editor saves locally in browser storage. Save a project file for a portable backup. WebGL2/hardware acceleration is recommended. If disabled, a simplified CPU compatibility viewport supports orbit, selection, vertex editing and numeric inspector transforms; it does not show transform gizmos or full PBR shading.
 
-## Desktop downloads (macOS and Windows)
+## Desktop downloads (macOS, Windows and Linux)
 
-The desktop app packages the same editor in Electron with a bundled runtime. Download the appropriate installer once its release asset appears: macOS DMG (Apple Silicon or Intel) or Windows x64 EXE. The builds are unsigned/unnotarized; macOS or Windows may show a security warning. Prefer the web editor or build the source yourself if the OS declines to open the download.
+The desktop app packages the same editor in Electron with a bundled runtime. Download the appropriate installer once its release asset appears: macOS DMG (Apple Silicon or Intel), Windows x64 Setup EXE, or Linux x64 AppImage. The installers are not developer-certificate signed or notarized; macOS or Windows may show a security warning. Prefer the web editor or build the source yourself if the OS declines to open the download.
 
-Desktop opens its own loopback server on port 5178 and automatically connects to the persistent local scene. Desktop AI/MCP uses the local studio, with a session path shown in AI / MCP after connection. Install Node.js 22.12+ and unzip or clone this repository, run `npm ci`, and set `MESHDOCK_SESSION_FILE` in your MCP client to that displayed path. This lets the separately installed MCP server control the desktop scene.
+Desktop opens its own loopback server on port 5178 and automatically connects to the persistent local scene. Desktop AI/MCP uses the local studio, with a session path shown in AI / MCP after connection. Install Node.js 22.12+ and unzip or clone this repository, run `npm ci`, and set `VERTOMESH_SESSION_FILE` in your MCP client to that displayed path. This lets the separately installed MCP server control the desktop scene.
 
 ## Run locally (macOS, Windows, Linux)
 
 Install Node.js 22.12 or newer and Git. For the development source:
 
 ```sh
-git clone https://github.com/refonzy/meshdock.git
-cd meshdock
+git clone https://github.com/refonzy/vertomesh.git
+cd vertomesh
 npm ci
 npm run build
 npm start
 ```
 
-Open **http://127.0.0.1:5177**. The editor is served from your own machine, not a remote backend. The release ZIP includes a prebuilt editor, so you can run `node server/local.js` immediately with Node.js installed (install dependencies with `npm ci` to use MCP). Stop the server with Ctrl+C. The default data directory is `.meshdock/`. Never share this directory: it contains a private session token and saved project.
+Open **http://127.0.0.1:5177**. The editor is served from your own machine, not a remote backend. The release ZIP includes a prebuilt editor, so you can run `node server/local.js` immediately with Node.js installed (install dependencies with `npm ci` to use MCP). Stop the server with Ctrl+C. The default data directory is `.vertomesh/`. Never share this directory: it contains a private session token and saved project.
 
 ## Export into Three.js
 
@@ -77,7 +76,7 @@ VertoMesh implements a local, stdio MCP server via the official TypeScript SDK. 
   "mcpServers": {
     "vertomesh": {
       "command": "node",
-      "args": ["/absolute/path/to/meshdock/server/mcp.js"]
+      "args": ["/absolute/path/to/vertomesh/server/mcp.js"]
     }
   }
 }
@@ -86,10 +85,10 @@ VertoMesh implements a local, stdio MCP server via the official TypeScript SDK. 
 For Codex CLI, the typical stdio configuration command is:
 
 ```sh
-codex mcp add vertomesh -- node /absolute/path/to/meshdock/server/mcp.js
+codex mcp add vertomesh -- node /absolute/path/to/vertomesh/server/mcp.js
 ```
 
-Use your host's MCP configuration UI if it differs. MCP transport and tool calls are tested with the official SDK client; individual host installations are not certified. For a custom data directory set `MESHDOCK_SESSION_FILE` in the client's environment to the absolute path printed by the studio.
+Use your host's MCP configuration UI if it differs. MCP transport and tool calls are tested with the official SDK client; individual host installations are not certified. For a custom data directory set `VERTOMESH_SESSION_FILE` in the client's environment to the absolute path printed by the studio.
 
 | Tool | What it does |
 |---|---|

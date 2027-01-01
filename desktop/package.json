@@ -1,25 +1,74 @@
 {
-  "name":"vertomesh-desktop",
-  "productName":"VertoMesh",
-  "version":"0.2.0",
-  "description":"VertoMesh desktop 3D studio",
-  "author":"refonzy",
-  "license":"MIT",
-  "type":"module",
-  "main":"electron-main.mjs",
-  "private":true,
-  "scripts":{"prepare-app":"node prepare.mjs","package-mac":"electron-builder --mac dmg --arm64 --x64 --publish never","package-win":"electron-builder --win nsis --x64 --publish never","start":"electron ."},
-  "devDependencies":{"electron":"45.8.3","electron-builder":"26.18.0"},
-  "build":{
-    "appId":"io.github.refonzy.vertomesh",
-    "productName":"VertoMesh",
-    "directories":{"output":"out","buildResources":"build"},
-    "files":["electron-main.mjs","app-dist/**/*","server/local.js","src/model.js","package.json","LICENSE"],
-    "artifactName":"VertoMesh-${version}-${os}-${arch}.${ext}",
-    "asar":true,
-    "mac":{"category":"public.app-category.graphics-design","target":["dmg"],"icon":"build/icon.png","identity":"-","hardenedRuntime":false,"notarize":false},
-    "dmg":{"sign":false},
-    "win":{"target":["nsis"],"icon":"build/icon.png"},
-    "nsis":{"oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true,"deleteAppDataOnUninstall":false}
+  "name": "vertomesh-desktop",
+  "productName": "VertoMesh",
+  "version": "0.2.1",
+  "description": "VertoMesh desktop 3D studio",
+  "author": "refonzy",
+  "license": "MIT",
+  "type": "module",
+  "main": "electron-main.mjs",
+  "private": true,
+  "scripts": {
+    "prepare-app": "node prepare.mjs",
+    "package-mac": "electron-builder --mac dmg --arm64 --x64 --publish never",
+    "package-win": "electron-builder --win nsis --x64 --publish never",
+    "start": "electron .",
+    "package-linux": "electron-builder --linux AppImage --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.refonzy.vertomesh",
+    "productName": "VertoMesh",
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron-main.mjs",
+      "app-dist/**/*",
+      "server/local.js",
+      "src/model.js",
+      "package.json",
+      "LICENSE"
+    ],
+    "artifactName": "VertoMesh-${version}-${os}-${arch}.${ext}",
+    "asar": true,
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "notarize": false
+    },
+    "dmg": {
+      "sign": false
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "VertoMesh-${version}-Setup-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Graphics",
+      "executableName": "vertomesh",
+      "icon": "build/icon.png"
+    }
   }
 }

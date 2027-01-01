@@ -11,3 +11,5 @@ desktop/src/
 desktop/build/
 desktop/out/
 desktop/LICENSE
+
+.vertomesh/

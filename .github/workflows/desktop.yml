@@ -7,12 +7,13 @@ on:
       release_tag:
         description: Release tag to build
         required: true
-        default: v0.2.0
+        default: v0.2.1
         type: string
 permissions:
   contents: read
 jobs:
   build:
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -21,6 +22,8 @@ jobs:
             script: package-mac
           - os: windows-latest
             script: package-win
+          - os: ubuntu-24.04
+            script: package-linux
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
@@ -44,6 +47,9 @@ jobs:
         working-directory: desktop
       - run: npm run prepare-app
         working-directory: desktop
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0t64 libnss3 libasound2t64
       - run: npm run ${{ matrix.script }}
         working-directory: desktop
       - name: Verify macOS app and disk images
@@ -59,27 +65,39 @@ jobs:
             if lipo -archs "$app/Contents/MacOS/VertoMesh" | grep -qw "$arch"; then native_app="$app"; fi
           done < <(find desktop/out -maxdepth 3 -name VertoMesh.app -print0)
           test -n "$native_app"
-          "$native_app/Contents/MacOS/VertoMesh" --smoke
+          node -e 'const {spawnSync}=require("node:child_process"); const r=spawnSync(process.argv[1],["--smoke"],{stdio:"inherit",timeout:90000}); if(r.error)console.error(r.error); process.exit(r.status===0?0:1);' "$native_app/Contents/MacOS/VertoMesh"
       - name: Verify Windows app launches
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $exe = "desktop/out/win-unpacked/VertoMesh.exe"
           if (!(Test-Path $exe)) { throw "Packaged executable missing" }
-          $p = Start-Process -FilePath (Resolve-Path $exe) -ArgumentList "--smoke" -PassThru
-          if (!$p.WaitForExit(30000)) { $p.Kill(); throw "Desktop smoke test timed out" }
+          $stdout = Join-Path $env:RUNNER_TEMP "vertomesh-smoke-out.txt"
+          $stderr = Join-Path $env:RUNNER_TEMP "vertomesh-smoke-err.txt"
+          $p = Start-Process -FilePath (Resolve-Path $exe) -ArgumentList "--smoke" -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          if (!$p.WaitForExit(90000)) { $p.Kill(); Get-Content $stdout,$stderr -ErrorAction SilentlyContinue; throw "Desktop smoke test timed out" }
+          Get-Content $stdout,$stderr -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { throw "Smoke test exited $($p.ExitCode)" }
           if (!(Get-ChildItem desktop/out/*.exe)) { throw "Installer missing" }
+      - name: Verify Linux app launches
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x desktop/out/linux-unpacked/vertomesh
+          timeout 90s xvfb-run -a desktop/out/linux-unpacked/vertomesh --smoke
+          test -n "$(find desktop/out -maxdepth 1 -name '*.AppImage' -print -quit)"
       - uses: actions/upload-artifact@v4
         with:
           name: vertomesh-${{ runner.os }}
           path: |
             desktop/out/*.dmg
             desktop/out/*.exe
+            desktop/out/*.AppImage
           if-no-files-found: error
 
       - name: Attach this platform's verified installers
-        if: (inputs.release_tag || github.event.release.tag_name) == 'v0.2.0'
+        if: inputs.release_tag != '' || github.event.release.tag_name != ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -87,14 +105,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${TAG#v}"
           cd desktop/out
           if [[ "${{ runner.os }}" == "macOS" ]]; then
-            test -f VertoMesh-0.2.0-mac-arm64.dmg
-            test -f VertoMesh-0.2.0-mac-x64.dmg
+            test -f "VertoMesh-$version-mac-arm64.dmg"
+            test -f "VertoMesh-$version-mac-x64.dmg"
             shasum -a 256 *.dmg > SHA256SUMS-mac.txt
             gh release upload "$TAG" *.dmg SHA256SUMS-mac.txt --repo "$GH_REPO"
-          else
-            test -f VertoMesh-0.2.0-win-x64.exe
+          elif [[ "${{ runner.os }}" == "Windows" ]]; then
+            test -f "VertoMesh-$version-Setup-x64.exe"
             sha256sum *.exe > SHA256SUMS-windows.txt
             gh release upload "$TAG" *.exe SHA256SUMS-windows.txt --repo "$GH_REPO"
+          else
+            test -n "$(find . -maxdepth 1 -name '*.AppImage' -print -quit)"
+            sha256sum *.AppImage > SHA256SUMS-linux.txt
+            gh release upload "$TAG" *.AppImage SHA256SUMS-linux.txt --repo "$GH_REPO"
           fi

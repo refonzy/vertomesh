@@ -1,6 +1,6 @@
 {
   "name": "vertomesh",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Open-source lightweight 3D editor with GLB, OBJ, Three.js and local MCP",
   "scripts": {
     "dev": "vite --host 127.0.0.1",

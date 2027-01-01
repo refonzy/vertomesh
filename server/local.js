@@ -1,17 +1,19 @@
 import http from 'node:http';
 import {readFile,writeFile,mkdir,rename,stat,unlink} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {validateScene,starterScene,applyCommand} from '../src/model.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const defaultData=existsSync(resolve(root,'.meshdock'))&&!existsSync(resolve(root,'.vertomesh'))?resolve(root,'.meshdock'):resolve(root,'.vertomesh');
 const MAX_BODY=10*1024*1024;
 const token=()=>randomBytes(32).toString('hex');
 const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const mime={'html':'text/html; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json'};
 const reply=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
 async function body(req){if(req.headers['content-type']?.split(';')[0]!=='application/json')throw Error('JSON content type required');let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>MAX_BODY)throw Error('Request too large');chunks.push(c);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
-export async function startServer({port=5177,dataDir=resolve(root,'.meshdock'),distDir=resolve(root,'dist')}={}){
+export async function startServer({port=5177,dataDir=defaultData,distDir=resolve(root,'dist')}={}){
  dataDir=resolve(dataDir);distDir=resolve(distDir);await mkdir(dataDir,{recursive:true,mode:0o700});
  const scenePath=resolve(dataDir,'scene.json'),sessionPath=resolve(dataDir,'session.json');let scene;
  try{scene=validateScene(JSON.parse(await readFile(scenePath,'utf8')));}catch(e){if(e.code!=='ENOENT')throw new Error('Saved scene is invalid. Back up '+scenePath+' before restarting.');scene=starterScene();}
@@ -42,4 +44,4 @@ export async function startServer({port=5177,dataDir=resolve(root,'.meshdock'),d
  try{await atomic(sessionPath,{url,token:agentToken});}catch(e){server.close();throw e;}
  return {server,url,sessionPath,scenePath};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){const port=Number(process.env.MESHDOCK_PORT||5177);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid MESHDOCK_PORT');const instance=await startServer({port,dataDir:process.env.MESHDOCK_DATA_DIR});console.log('VertoMesh local studio: '+instance.url+'\nMCP session: '+instance.sessionPath+'\nAI editing is disabled until enabled in the editor.');}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){const port=Number(process.env.VERTOMESH_PORT||process.env.MESHDOCK_PORT||5177);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid VERTOMESH_PORT');const instance=await startServer({port,dataDir:process.env.VERTOMESH_DATA_DIR||process.env.MESHDOCK_DATA_DIR});console.log('VertoMesh local studio: '+instance.url+'\nMCP session: '+instance.sessionPath+'\nAI editing is disabled until enabled in the editor.');}
